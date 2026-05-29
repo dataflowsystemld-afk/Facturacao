@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FacturaMZ — Facturação Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── Reset ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b2d3d;--teal:#0e6b85;--sky:#12a0bf;--ice:#e3f4f8;
+  --gold:#d4902a;--gold2:#fdf2df;
+  --green:#1a9050;--green2:#dff2e8;
+  --red:#c0392b;--red2:#fde8e6;
+  --amber:#b87d1c;--amber2:#fef3dc;
+  --bg:#edf1f5;--white:#fff;
+  --t1:#111827;--t2:#4b5563;--t3:#9ca3af;
+  --line:#e2e6ec;--line2:#f3f5f8;
+  --r:10px;--rs:7px;--rl:16px;
+  --shadow:0 1px 5px rgba(0,0,0,.06);
+  --shadow2:0 8px 32px rgba(0,0,0,.12);
+  --side:255px;--topbar:58px;--dur:.18s;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',system-ui,sans-serif;background:var(--bg);color:var(--t1);font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button,input,select,textarea{font-family:'Sora',system-ui,sans-serif}
+
+/* ── Loading ─────────────────────────────────*/
+#ld{position:fixed;inset:0;z-index:9999;background:linear-gradient(155deg,var(--navy) 0%,var(--teal) 100%);display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+.ld-inner{text-align:center}
+.ld-logo{font-family:'DM Serif Display',serif;font-size:34px;color:#fff;margin-bottom:6px;letter-spacing:-.5px}
+.ld-logo i{color:var(--gold);margin-right:10px;font-size:28px}
+.ld-bar{width:150px;height:3px;background:rgba(255,255,255,.15);border-radius:99px;margin:0 auto 12px;overflow:hidden}
+.ld-prog{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--gold));animation:ldprog 1.8s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes ldprog{to{width:100%}}
+.ld-txt{color:rgba(255,255,255,.35);font-size:11px;font-weight:500}
+
+/* ── Setup ───────────────────────────────────*/
+#setup{position:fixed;inset:0;z-index:8888;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#setup.show{display:flex}
+.su{background:var(--white);border-radius:var(--rl);padding:44px 38px;max-width:420px;width:100%;box-shadow:var(--shadow2);text-align:center}
+.su i.su-icon{font-size:32px;color:var(--teal);margin-bottom:16px}
+.su h1{font-family:'DM Serif Display',serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.su p{color:var(--t2);font-size:12px;line-height:1.7;margin-bottom:20px}
+.su input{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:12.5px;margin-bottom:8px;outline:none;transition:border var(--dur)}
+.su input:focus{border-color:var(--teal)}
+.su .su-err{color:var(--red);font-size:11px;margin-bottom:8px;display:none;text-align:left}
+.su .btn{width:100%;justify-content:center}
+.su small{color:var(--t3);font-size:10px;display:block;margin-top:12px}
+
+/* ── App shell ───────────────────────────────*/
+#app{display:none;min-height:100vh}
+#app.show{display:flex}
+
+/* ── Sidebar ─────────────────────────────────*/
+.sb{width:var(--side);background:var(--navy);position:fixed;top:0;left:0;bottom:0;z-index:200;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;transition:transform var(--dur)}
+.sb-head{padding:16px 14px 13px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:9px}
+.sb-logo-ic{width:34px;height:34px;background:linear-gradient(135deg,var(--teal),var(--gold));border-radius:var(--rs);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0}
+.sb-logo-txt{font-family:'DM Serif Display',serif;font-size:17px;color:#fff;line-height:1.2}
+.sb-logo-sub{font-size:9px;color:rgba(255,255,255,.28);display:block;font-family:'Sora',sans-serif;font-weight:400}
+.sb-close-btn{display:none;background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:14px;margin-left:auto;padding:4px}
+
+.sb-nav{flex:1;padding:12px 8px}
+.nv-group-label{font-size:8.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.22);padding:0 10px;margin:14px 0 4px;display:block}
+.nv{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);color:rgba(255,255,255,.48);font-size:12.5px;font-weight:500;cursor:pointer;transition:all var(--dur);margin-bottom:1px;user-select:none}
+.nv i{width:16px;text-align:center;font-size:13px;flex-shrink:0}
+.nv span{flex:1}
+.nv:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+.nv.active{background:linear-gradient(135deg,var(--teal) 0%,#1599b2 100%);color:#fff;box-shadow:0 3px 10px rgba(14,107,133,.35)}
+.nv-badge{background:var(--gold);color:#000;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px}
+
+.sb-footer{padding:12px 14px;border-top:1px solid rgba(255,255,255,.05);font-size:11px;color:rgba(255,255,255,.28);display:flex;align-items:center;gap:7px}
+.sb-footer i{color:var(--gold)}
+
+/* ── Main ────────────────────────────────────*/
+.main{flex:1;margin-left:var(--side);display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Topbar ──────────────────────────────────*/
+.topbar{height:var(--topbar);background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:100}
+.topbar-l{display:flex;align-items:center;gap:12px}
+.menu-btn{display:none;background:none;border:none;color:var(--t2);font-size:16px;cursor:pointer;padding:4px}
+.page-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--t1);letter-spacing:-.3px}
+.topbar-r{display:flex;align-items:center;gap:7px}
+.iva-pill{display:flex;align-items:center;gap:5px;background:var(--ice);color:var(--navy);font-size:11px;font-weight:600;padding:4px 11px;border-radius:99px}
+.iva-pill i{font-size:10px;color:var(--teal)}
+.icon-btn{width:32px;height:32px;border-radius:var(--rs);border:1px solid var(--line);background:var(--white);color:var(--t2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all var(--dur)}
+.icon-btn:hover{background:var(--bg);color:var(--teal);border-color:var(--teal)}
+
+/* ── Content ─────────────────────────────────*/
+.content{padding:20px;flex:1}
+.section-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--t1);margin-bottom:3px}
+.section-sub{font-size:11.5px;color:var(--t3);margin-bottom:16px}
+
+/* ── Overlay (mobile) ────────────────────────*/
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150}
+
+/* ── Buttons ─────────────────────────────────*/
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;border-radius:var(--rs);font-size:12.5px;font-weight:600;cursor:pointer;transition:all var(--dur);white-space:nowrap}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(14,107,133,.22)}
+.btn-primary:hover{background:var(--navy);transform:translateY(-1px)}
+.btn-ghost{background:var(--white);color:var(--t1);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-warn{background:var(--amber);color:#fff}
+.btn-sm{padding:4px 10px;font-size:11.5px}
+.btn-xs{padding:3px 8px;font-size:10.5px}
+
+/* ── Card ────────────────────────────────────*/
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line2)}
+.card-head{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--teal)}
+.card-body{padding:15px}
+
+/* ── Stat cards ──────────────────────────────*/
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--white);border-radius:var(--r);padding:16px;border:1px solid var(--line2);box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:11px;transition:transform var(--dur);position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-blue::before{background:linear-gradient(90deg,var(--teal),var(--sky))}
+.stat-green::before{background:linear-gradient(90deg,var(--green),#2ed580)}
+.stat-amber::before{background:linear-gradient(90deg,var(--amber),var(--gold))}
+.stat-red::before{background:linear-gradient(90deg,var(--red),#e74c3c)}
+.stat-teal2::before{background:linear-gradient(90deg,#0d9488,#2dd4bf)}
+.stat-purple::before{background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+.stat:hover{transform:translateY(-2px)}
+.stat-icon{width:40px;height:40px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.stat-blue .stat-icon{background:var(--ice);color:var(--teal)}
+.stat-green .stat-icon{background:var(--green2);color:var(--green)}
+.stat-amber .stat-icon{background:var(--amber2);color:var(--amber)}
+.stat-red .stat-icon{background:var(--red2);color:var(--red)}
+.stat-teal2 .stat-icon{background:#ccfbf1;color:#0d9488}
+.stat-purple .stat-icon{background:#ede9fe;color:#6d28d9}
+.stat-value{font-family:'DM Serif Display',serif;font-size:20px;color:var(--t1);line-height:1.2}
+.stat-label{font-size:10.5px;color:var(--t2);margin-top:2px}
+
+/* ── Table ───────────────────────────────────*/
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--bg);padding:9px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--line2)}
+.td-actions{display:flex;gap:4px}
+
+/* ── Badges ──────────────────────────────────*/
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600}
+.badge-green{background:var(--green2);color:var(--green)}
+.badge-amber{background:var(--amber2);color:var(--amber)}
+.badge-red{background:var(--red2);color:var(--red)}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-gray{background:var(--line);color:var(--t2)}
+
+/* ── Forms ───────────────────────────────────*/
+.field{margin-bottom:12px}
+.field-label{display:block;font-weight:600;font-size:11px;color:var(--t1);margin-bottom:4px}
+.field-label .req{color:var(--red);margin-left:2px}
+.field-input{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:12.5px;color:var(--t1);background:var(--white);transition:border var(--dur),box-shadow var(--dur);outline:none}
+.field-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,107,133,.09)}
+.field-input::placeholder{color:var(--t3)}
+textarea.field-input{resize:vertical;min-height:60px}
+.field-hint{font-size:9.5px;color:var(--t3);margin-top:3px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+.span2{grid-column:span 2}
+
+/* ── Toolbar ─────────────────────────────────*/
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar-space{flex:1}
+.search-wrap{position:relative;flex:1;max-width:260px}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:12px}
+.search-input{width:100%;padding-left:30px;height:34px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:12px;background:var(--bg);color:var(--t1);outline:none;transition:all var(--dur)}
+.search-input:focus{border-color:var(--teal);background:var(--white)}
+.search-input::placeholder{color:var(--t3)}
+
+/* ── Empty state ─────────────────────────────*/
+.empty{text-align:center;padding:44px 16px}
+.empty i{font-size:36px;opacity:.2;display:block;margin-bottom:12px}
+.empty h3{font-size:14px;margin-bottom:4px}
+.empty p{font-size:11.5px;color:var(--t3);margin-bottom:14px}
+
+/* ── Modal ───────────────────────────────────*/
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.44);backdrop-filter:blur(2px);z-index:500;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:var(--rl);width:100%;max-width:580px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.16);animation:mshow .22s ease}
+.modal.modal-lg{max-width:800px}
+.modal.modal-xl{max-width:980px}
+@keyframes mshow{from{transform:translateY(14px);opacity:0}}
+.modal-head{padding:16px 20px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-head h3{font-family:'DM Serif Display',serif;font-size:16px}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--t2);font-size:15px;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all var(--dur)}
+.modal-close:hover{background:var(--bg);color:var(--red)}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:7px;flex-shrink:0}
+
+/* ── Toast ───────────────────────────────────*/
+.toast-container{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:6px;z-index:9999}
+.toast{background:var(--t1);color:#fff;padding:10px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;min-width:220px;max-width:300px;box-shadow:var(--shadow2);animation:toastin .28s ease;border-left:3px solid rgba(255,255,255,.2)}
+.toast.t-success{background:#0f4c29;border-left-color:var(--green)}
+.toast.t-error  {background:#6b1616;border-left-color:var(--red)}
+.toast.t-warning{background:#5a3a0a;border-left-color:var(--gold)}
+@keyframes toastin{from{transform:translateX(110%);opacity:0}}
+.toast-out{animation:toastout .28s ease forwards}
+@keyframes toastout{to{transform:translateX(120%);opacity:0}}
+
+/* ── Dashboard chart ─────────────────────────*/
+.dash-grid{display:grid;grid-template-columns:5fr 3fr;gap:16px;margin-top:4px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bar-month{font-size:10px;color:var(--t2);width:44px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:6px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--sky));transition:width .8s ease}
+.bar-val{font-size:10px;font-weight:600;color:var(--t1);width:70px}
+
+/* ── Totais factura ──────────────────────────*/
+.totais-box{background:var(--bg);border-radius:var(--rs);padding:12px 16px}
+.totais-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12.5px;border-bottom:1px solid var(--line2)}
+.totais-row:last-child{border:none;font-size:14.5px;font-weight:700;color:var(--teal)}
+.totais-row span:first-child{color:var(--t2)}
+
+/* ── IVA panel ───────────────────────────────*/
+.iva-panel{border-top:3px solid var(--teal)}
+.iva-big{background:linear-gradient(135deg,var(--navy),var(--teal));border-radius:var(--rs);padding:18px;text-align:center;margin-bottom:14px}
+.iva-big-num{font-family:'DM Serif Display',serif;font-size:46px;color:#fff;line-height:1;letter-spacing:-2px;transition:all .25s}
+.iva-big-label{font-size:10px;color:rgba(255,255,255,.5);margin-top:4px}
+.iva-form-box{background:var(--bg);border-radius:var(--rs);padding:13px;border:1.5px solid var(--line);margin-bottom:14px}
+.iva-preview{display:flex;align-items:center;gap:6px;background:var(--amber2);border:1.5px solid var(--gold);border-radius:var(--rs);padding:8px 10px;font-size:11px;font-weight:600;color:var(--amber);margin-bottom:7px;display:none}
+.iva-hist-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--t3);margin-bottom:7px}
+.iva-hist-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--rs);background:var(--bg);border:1.5px solid var(--line2);margin-bottom:4px}
+.iva-hist-item.current{border-color:var(--teal);background:var(--ice)}
+.iva-hist-val{font-family:'DM Serif Display',serif;font-size:19px;color:var(--teal);width:44px;text-align:center;flex-shrink:0}
+.iva-hist-date{font-size:10px;color:var(--t3)}
+.iva-hist-note{font-size:10px;color:var(--t2);font-style:italic}
+
+/* ── Spinner ─────────────────────────────────*/
+.spinner{width:24px;height:24px;border:2.5px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Print ───────────────────────────────────*/
+#printArea{display:none}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block!important;position:fixed;inset:0}}
+
+/* ── Responsive ──────────────────────────────*/
+@media(max-width:1024px){.dash-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%)}
+  .sb.sb-open{transform:translateX(0);box-shadow:var(--shadow2)}
+  .sb-close-btn{display:block}
+  .overlay.show{display:block}
+  .main{margin-left:0}
+  .menu-btn{display:block}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .content{padding:12px}
+  .modal,.modal.modal-lg,.modal.modal-xl{max-width:100%;max-height:95vh}
+  .form-grid{grid-template-columns:1fr}
+  .span2{grid-column:span 1}
+  .topbar{padding:0 12px}
+  .dash-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .search-wrap{max-width:100%}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-space{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ── Loading ───────────────────────────────── -->
+<div id="ld">
+  <div class="ld-inner">
+    <div class="ld-logo"><i class="fas fa-file-invoice"></i>FacturaMZ</div>
+    <div class="ld-bar"><div class="ld-prog"></div></div>
+    <div class="ld-txt">A inicializar o sistema…</div>
+  </div>
+</div>
+
+<!-- ── Setup ─────────────────────────────────── -->
+<div id="setup">
+  <div class="su">
+    <i class="fas fa-link su-icon"></i>
+    <h1>Configurar FacturaMZ</h1>
+    <p>Cole abaixo o URL da Web App do Google Apps Script.<br>
+    Consulte os comentários no ficheiro <strong>config.js</strong> para obter o URL.</p>
+    <input type="text" id="su-url" placeholder="https://script.google.com/macros/s/…/exec">
+    <div class="su-err" id="su-err"></div>
+    <button class="btn btn-primary" onclick="setupConectar()"><i class="fas fa-plug"></i>Conectar e Continuar</button>
+    <small>O URL fica guardado neste browser (localStorage).</small>
+  </div>
+</div>
+
+<!-- ── App ───────────────────────────────────── -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <aside class="sb" id="sb">
+    <div class="sb-head">
+      <div class="sb-logo-ic"><i class="fas fa-file-invoice"></i></div>
+      <div>
+        <div class="sb-logo-txt">FacturaMZ</div>
+        <span class="sb-logo-sub">Facturação Digital</span>
+      </div>
+      <button class="sb-close-btn" id="sb-close"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="sb-nav">
+      <span class="nv-group-label">Principal</span>
+      <div class="nv active" data-page="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+      <div class="nv" data-page="facturas"><i class="fas fa-file-invoice-dollar"></i><span>Facturas</span><span class="nv-badge" id="badge-pend">0</span></div>
+      <span class="nv-group-label">Cadastros</span>
+      <div class="nv" data-page="clientes"><i class="fas fa-users"></i><span>Clientes</span></div>
+      <div class="nv" data-page="produtos"><i class="fas fa-box-open"></i><span>Produtos</span></div>
+      <span class="nv-group-label">Sistema</span>
+      <div class="nv" data-page="config"><i class="fas fa-cog"></i><span>Configuração</span></div>
+    </nav>
+    <div class="sb-footer"><i class="fas fa-building"></i><span id="sb-empresa">Empresa</span></div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
+        <div class="page-title" id="page-title">Dashboard</div>
+      </div>
+      <div class="topbar-r">
+        <div class="iva-pill" id="iva-pill"><i class="fas fa-percent"></i><span id="iva-pill-val">IVA 16%</span></div>
+        <button class="icon-btn" id="btn-refresh" title="Actualizar"><i class="fas fa-rotate-right"></i></button>
+        <button class="btn btn-primary" id="btn-nova-factura"><i class="fas fa-plus"></i><span class="hide-sm">Nova Factura</span></button>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button class="modal-close" id="modal-close-btn"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- Print zone -->
+<div id="printArea"></div>
+
+<!-- Carregar config.js primeiro -->
+<script src="config.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   FacturaMZ — Frontend SPA
+   Comunicação via fetch() com Google Apps Script API
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Estado global ───────────────────────────── */
+const G = {
+  page: 'dashboard',
+  cfg: {},
+  clientes: [],
+  produtos: [],
+  facturas: [],
+  editFact: null,
+  itens: []
+};
+
+/* ── URL da API ──────────────────────────────── */
+function getApiUrl() {
+  const local = localStorage.getItem('fmz_api_url');
+  if (local) return local;
+  if (typeof CONFIG !== 'undefined' && CONFIG.API_URL) return CONFIG.API_URL;
+  return null;
+}
+
+/* ── Chamada à API ───────────────────────────── */
+async function api(acao, dados = {}) {
+  const url = getApiUrl();
+  if (!url) throw new Error('API não configurada');
+  const payload = JSON.stringify(dados);
+  let res;
+  if (payload.length > 800) {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ acao, dados })
+    });
+  } else {
+    res = await fetch(`${url}?acao=${encodeURIComponent(acao)}&dados=${encodeURIComponent(payload)}`);
+  }
+  const txt = await res.text();
+  let json;
+  try { json = JSON.parse(txt); } catch { throw new Error('Resposta inválida da API'); }
+  if (json && json.erro) throw new Error(json.erro);
+  return json;
+}
+
+/* ── Toast ───────────────────────────────────── */
+function toast(msg, tipo = 'info') {
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = `toast ${{ success: 't-success', error: 't-error', warning: 't-warning' }[tipo] || ''}`;
+  const icons = { success: 'check-circle', error: 'times-circle', warning: 'exclamation-triangle', info: 'info-circle' };
+  el.innerHTML = `<i class="fas fa-${icons[tipo] || 'info-circle'}"></i><span>${msg}</span>`;
+  c.appendChild(el);
+  setTimeout(() => { el.classList.add('toast-out'); setTimeout(() => el.remove(), 300); }, 3400);
+}
+
+/* ── Modal ───────────────────────────────────── */
+function openModal(titulo, corpo, rodape = '', tamanho = '') {
+  document.getElementById('modal-title').textContent = titulo;
+  document.getElementById('modal-body').innerHTML = corpo;
+  document.getElementById('modal-footer').innerHTML = rodape;
+  document.getElementById('modal-box').className = `modal ${tamanho}`;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+
+/* ── Utilitários ─────────────────────────────── */
+function fmtMoeda(v, m) {
+  m = m || G.cfg.moeda || 'MZN';
+  return `${m} ${(parseFloat(v) || 0).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+function fmtData(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('pt-MZ', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch { return d; }
+}
+function dataHoje() { return new Date().toISOString().split('T')[0]; }
+function dataPlusDias(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().split('T')[0]; }
+function estadoBadge(e) {
+  return { Paga: 'badge-green', Pendente: 'badge-amber', Cancelada: 'badge-red', Rascunho: 'badge-gray', Vencida: 'badge-red' }[e] || 'badge-gray';
+}
+function el(id) { return document.getElementById(id); }
+function val(id) { return el(id)?.value; }
+
+/* ── Navegação ───────────────────────────────── */
+function navTo(page) {
+  G.page = page;
+  const titles = { dashboard: 'Dashboard', facturas: 'Facturas', clientes: 'Clientes', produtos: 'Produtos', config: 'Configuração' };
+  el('page-title').textContent = titles[page] || page;
+  document.querySelectorAll('.nv[data-page]').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  fecharSidebar();
+  renderPage(page);
+}
+
+function renderPage(p) {
+  el('content').innerHTML = '<div style="display:flex;justify-content:center;padding:48px"><div class="spinner"></div></div>';
+  const map = { dashboard: renderDashboard, facturas: renderFacturas, clientes: renderClientes, produtos: renderProdutos, config: renderConfig };
+  map[p]?.();
+}
+
+function abrirSidebar()  { el('sb').classList.add('sb-open'); el('overlay').classList.add('show'); }
+function fecharSidebar() { el('sb').classList.remove('sb-open'); el('overlay').classList.remove('show'); }
+
+function atualizarIvaPill() {
+  const iva = G.cfg.iva_padrao || 16;
+  el('iva-pill-val').textContent = `IVA ${iva}%`;
+}
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════════ */
+async function renderDashboard() {
+  try {
+    const d = await api('getDashboard');
+    const m = G.cfg.moeda || 'MZN';
+    const maxVal = Math.max(...d.grafico.map(x => x.total), 1);
+
+    el('content').innerHTML = `
+      <div class="section-title">Dashboard</div>
+      <div class="section-sub">${new Date().toLocaleDateString('pt-MZ', { month: 'long', year: 'numeric' })}</div>
+
+      <div class="stats-grid">
+        <div class="stat stat-blue"><div class="stat-icon"><i class="fas fa-coins"></i></div><div><div class="stat-value">${fmtMoeda(d.totalMes, m)}</div><div class="stat-label">Facturado este mês</div></div></div>
+        <div class="stat stat-green"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div><div class="stat-value">${d.pagas}</div><div class="stat-label">Facturas pagas</div></div></div>
+        <div class="stat stat-amber"><div class="stat-icon"><i class="fas fa-clock"></i></div><div><div class="stat-value">${d.pendentes}</div><div class="stat-label">Pendentes</div></div></div>
+        <div class="stat stat-red"><div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div><div><div class="stat-value">${d.vencidas}</div><div class="stat-label">Vencidas</div></div></div>
+        <div class="stat stat-teal2"><div class="stat-icon"><i class="fas fa-users"></i></div><div><div class="stat-value">${d.totalClientes}</div><div class="stat-label">Clientes</div></div></div>
+        <div class="stat stat-purple"><div class="stat-icon"><i class="fas fa-box-open"></i></div><div><div class="stat-value">${d.totalProdutos}</div><div class="stat-label">Produtos</div></div></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-head"><span class="card-title"><i class="fas fa-chart-bar"></i>Receita — últimos 6 meses</span></div>
+          <div class="card-body">
+            ${d.grafico.map(x => `
+              <div class="bar-row">
+                <span class="bar-month">${x.mes}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${(x.total / maxVal * 100).toFixed(1)}%"></div></div>
+                <span class="bar-val">${fmtMoeda(x.total, m)}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title"><i class="fas fa-file-invoice"></i>Últimas Facturas</span>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('facturas')">Ver todas</button>
+          </div>
+          <div class="card-body" style="padding:8px 0">
+            ${!d.ultimas.length
+              ? '<p style="text-align:center;color:var(--t3);padding:16px;font-size:11.5px">Sem facturas ainda.</p>'
+              : d.ultimas.map(f => `
+                <div style="display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line2)">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-weight:600;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.clienteNome}</div>
+                    <div style="font-size:9.5px;color:var(--t3)">${f.numero}</div>
+                  </div>
+                  <div style="text-align:right;flex-shrink:0">
+                    <div style="font-weight:700;font-size:11.5px">${fmtMoeda(f.total, m)}</div>
+                    <span class="badge ${estadoBadge(f.estado)}">${f.estado}</span>
+                  </div>
+                </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+
+    el('badge-pend').textContent = d.pendentes;
+  } catch (e) {
+    el('content').innerHTML = `<div class="empty"><i class="fas fa-exclamation-circle"></i><h3>Erro ao carregar</h3><p>${e.message}</p></div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   FACTURAS
+   ═══════════════════════════════════════════════ */
+async function renderFacturas() {
+  try {
+    G.facturas = await api('getFacturas');
+    renderFacturasList();
+    el('badge-pend').textContent = G.facturas.filter(f => f.estado === 'Pendente').length;
+  } catch (e) {
+    el('content').innerHTML = `<div class="empty"><i class="fas fa-exclamation-circle"></i><h3>Erro</h3><p>${e.message}</p></div>`;
+  }
+}
+
+function renderFacturasList(query = '') {
+  const m = G.cfg.moeda || 'MZN';
+  let lista = G.facturas;
+  if (query) {
+    const s = query.toLowerCase();
+    lista = lista.filter(f =>
+      (f.clienteNome || '').toLowerCase().includes(s) ||
+      (f.numero || '').toLowerCase().includes(s) ||
+      (f.estado || '').toLowerCase().includes(s)
+    );
+  }
+
+  el('content').innerHTML = `
+    <div class="section-title">Facturas</div>
+    <div class="section-sub">Emissão e controlo de facturas</div>
+    <div class="toolbar">
+      <div class="search-wrap"><i class="fas fa-search"></i><input class="search-input" id="search-f" placeholder="Pesquisar…" value="${query}"></div>
+      <div class="toolbar-space"></div>
+      <button class="btn btn-primary" onclick="abrirFormFactura()"><i class="fas fa-plus"></i>Nova Factura</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        ${!lista.length
+          ? '<div class="empty"><i class="fas fa-file-invoice"></i><h3>Nenhuma factura</h3><p>Crie a primeira factura.</p></div>'
+          : `<table>
+              <thead><tr><th>Nº</th><th>Cliente</th><th>Data</th><th>Venc.</th><th>Total</th><th>Estado</th><th>Acções</th></tr></thead>
+              <tbody>${lista.map(f => {
+                const vencida = f.vencimento && new Date(f.vencimento) < new Date() && f.estado === 'Pendente';
+                return `<tr>
+                  <td><strong>${f.numero || '—'}</strong></td>
+                  <td>${f.clienteNome || '—'}</td>
+                  <td>${fmtData(f.data)}</td>
+                  <td style="${vencida ? 'color:var(--red)' : ''}">${fmtData(f.vencimento)}${vencida ? ' <i class="fas fa-exclamation-circle"></i>' : ''}</td>
+                  <td><strong>${fmtMoeda(f.total, m)}</strong></td>
+                  <td><span class="badge ${estadoBadge(f.estado)}">${f.estado}</span></td>
+                  <td><div class="td-actions">
+                    <button class="btn btn-primary btn-xs" title="Ver" onclick="verFactura('${f.id}')"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-ghost btn-xs" title="Editar" onclick="editarFactura('${f.id}')"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-warn btn-xs" title="Alterar estado" onclick="modalEstado('${f.id}','${f.estado}')"><i class="fas fa-exchange-alt"></i></button>
+                    <button class="btn btn-danger btn-xs" title="Eliminar" onclick="eliminarFactura('${f.id}')"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>`;
+              }).join('')}</tbody>
+            </table>`}
+      </div>
+    </div>`;
+
+  el('search-f')?.addEventListener('input', e => renderFacturasList(e.target.value));
+}
+
+/* Formulário criar/editar factura */
+async function abrirFormFactura(id = null) {
+  G.editFact = null; G.itens = [];
+  if (!G.clientes.length) G.clientes = await api('getClientes');
+  if (!G.produtos.length) G.produtos = await api('getProdutos');
+  let f = null;
+  if (id) {
+    f = G.facturas.find(x => x.id === id);
+    G.editFact = f;
+    G.itens = (await api('getItensFactura', { facturaId: id })).map(i => ({ ...i }));
+  }
+  const ivaPadrao = G.cfg.iva_padrao || 16;
+
+  openModal(id ? `Editar ${f?.numero}` : 'Nova Factura', `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="form-grid">
+        <div class="field span2">
+          <label class="field-label">Cliente<span class="req">*</span></label>
+          <select class="field-input" id="ff-cli">
+            <option value="">— Seleccione —</option>
+            ${G.clientes.map(c => `<option value="${c.id}" ${f?.clienteId === c.id ? 'selected' : ''}>${c.nome}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Data<span class="req">*</span></label>
+          <input type="date" class="field-input" id="ff-data" value="${f?.data || dataHoje()}">
+        </div>
+        <div class="field">
+          <label class="field-label">Vencimento</label>
+          <input type="date" class="field-input" id="ff-venc" value="${f?.vencimento || dataPlusDias(30)}">
+        </div>
+        <div class="field">
+          <label class="field-label">Estado</label>
+          <select class="field-input" id="ff-est">
+            ${['Rascunho','Pendente','Paga','Cancelada'].map(s => `<option ${(f?.estado || 'Pendente') === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <!-- Adicionar item -->
+      <div class="card" style="border:1.5px dashed var(--ice)">
+        <div class="card-head"><span class="card-title"><i class="fas fa-plus-circle"></i>Adicionar Item</span></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field span2">
+              <label class="field-label">Produto (opcional)</label>
+              <select class="field-input" id="fi-prod" onchange="preencherProduto()">
+                <option value="">— Seleccione para preencher —</option>
+                ${G.produtos.map(p => `<option value="${p.id}" data-preco="${p.preco}" data-iva="${p.iva}" data-nome="${p.nome}">${p.nome} — ${fmtMoeda(p.preco)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field span2">
+              <label class="field-label">Descrição<span class="req">*</span></label>
+              <input class="field-input" id="fi-nome" placeholder="Nome do item ou serviço">
+            </div>
+            <div class="field">
+              <label class="field-label">Qtd<span class="req">*</span></label>
+              <input type="number" class="field-input" id="fi-qtd" value="1" min="0.01" step="0.01" oninput="calcularItem()">
+            </div>
+            <div class="field">
+              <label class="field-label">Preço unit.<span class="req">*</span></label>
+              <input type="number" class="field-input" id="fi-preco" value="0" min="0" step="0.01" oninput="calcularItem()">
+            </div>
+            <div class="field">
+              <label class="field-label">IVA %</label>
+              <input type="number" class="field-input" id="fi-iva" value="${ivaPadrao}" min="0" step="0.01" oninput="calcularItem()">
+            </div>
+            <div class="field">
+              <label class="field-label">Subtotal</label>
+              <input class="field-input" id="fi-sub" readonly style="background:var(--bg)">
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button class="btn btn-success" style="width:100%;justify-content:center" onclick="adicionarItem()"><i class="fas fa-plus"></i>Adicionar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de itens -->
+      <div class="card">
+        <div class="card-head"><span class="card-title"><i class="fas fa-list"></i>Itens da Factura</span></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap" id="itens-table"></div>
+          <div style="padding:12px 16px"><div class="totais-box" id="totais-preview"></div></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Notas / Observações</label>
+        <textarea class="field-input" id="ff-notas" rows="2" placeholder="Observações…">${f?.notas || ''}</textarea>
+      </div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-primary" onclick="guardarFactura()"><i class="fas fa-save"></i>Guardar Factura</button>`,
+    'modal-xl'
+  );
+
+  renderItensForm();
+  atualizarTotais();
+}
+
+function preencherProduto() {
+  const opt = el('fi-prod').selectedOptions[0];
+  if (!opt?.value) return;
+  el('fi-nome').value  = opt.dataset.nome  || '';
+  el('fi-preco').value = opt.dataset.preco || 0;
+  el('fi-iva').value   = opt.dataset.iva   || G.cfg.iva_padrao || 16;
+  calcularItem();
+}
+
+function calcularItem() {
+  const q = parseFloat(val('fi-qtd')) || 0;
+  const p = parseFloat(val('fi-preco')) || 0;
+  const i = parseFloat(val('fi-iva')) || 0;
+  el('fi-sub').value = fmtMoeda(q * p * (1 + i / 100));
+}
+
+function adicionarItem() {
+  const nome  = val('fi-nome')?.trim();
+  const qtd   = parseFloat(val('fi-qtd')) || 0;
+  const preco = parseFloat(val('fi-preco')) || 0;
+  const iva   = parseFloat(val('fi-iva')) || 0;
+  if (!nome)  { toast('Preencha o nome do item.', 'warning'); return; }
+  if (qtd <= 0)   { toast('Quantidade deve ser maior que 0.', 'warning'); return; }
+  if (preco <= 0) { toast('Preço deve ser maior que 0.', 'warning'); return; }
+
+  G.itens.push({ produtoId: val('fi-prod') || '', produtoNome: nome, quantidade: qtd, precoUnit: preco, iva, desconto: 0, subtotal: qtd * preco * (1 + iva / 100) });
+
+  // Limpar campos
+  el('fi-prod').value = '';
+  el('fi-nome').value = '';
+  el('fi-qtd').value  = '1';
+  el('fi-preco').value = '0';
+  el('fi-iva').value   = G.cfg.iva_padrao || 16;
+  el('fi-sub').value   = '';
+
+  renderItensForm();
+  atualizarTotais();
+}
+
+function removerItem(idx) {
+  G.itens.splice(idx, 1);
+  renderItensForm();
+  atualizarTotais();
+}
+
+function renderItensForm() {
+  const c = el('itens-table');
+  if (!c) return;
+  if (!G.itens.length) {
+    c.innerHTML = '<div class="empty" style="padding:24px"><i class="fas fa-inbox"></i><p>Nenhum item adicionado ainda.</p></div>';
+    return;
+  }
+  c.innerHTML = `<table>
+    <thead><tr><th>#</th><th>Descrição</th><th>Qtd</th><th>Preço</th><th>IVA</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody>${G.itens.map((it, i) => `
+      <tr>
+        <td>${i + 1}</td><td>${it.produtoNome}</td>
+        <td>${it.quantidade}</td>
+        <td>${fmtMoeda(it.precoUnit)}</td>
+        <td>${it.iva}%</td>
+        <td><strong>${fmtMoeda(it.subtotal)}</strong></td>
+        <td><button class="btn btn-danger btn-xs" onclick="removerItem(${i})"><i class="fas fa-trash"></i></button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function atualizarTotais() {
+  const p = el('totais-preview');
+  if (!p) return;
+  const bruto = G.itens.reduce((s, i) => s + (parseFloat(i.precoUnit) || 0) * (parseFloat(i.quantidade) || 0), 0);
+  const ivaVal = G.itens.reduce((s, i) => s + (parseFloat(i.precoUnit) || 0) * (parseFloat(i.quantidade) || 0) * ((parseFloat(i.iva) || 0) / 100), 0);
+  p.innerHTML = `
+    <div class="totais-row"><span>Subtotal (s/ IVA)</span><span>${fmtMoeda(bruto)}</span></div>
+    <div class="totais-row"><span>IVA</span><span>${fmtMoeda(ivaVal)}</span></div>
+    <div class="totais-row"><span>TOTAL</span><span>${fmtMoeda(bruto + ivaVal)}</span></div>`;
+}
+
+async function guardarFactura() {
+  const cId = val('ff-cli');
+  const data = val('ff-data');
+  if (!cId) { toast('Seleccione um cliente.', 'warning'); return; }
+  if (!data) { toast('Defina a data da factura.', 'warning'); return; }
+  if (!G.itens.length) { toast('Adicione pelo menos um item.', 'warning'); return; }
+
+  const cli   = G.clientes.find(c => c.id === cId);
+  const bruto = G.itens.reduce((s, i) => s + (parseFloat(i.precoUnit) || 0) * (parseFloat(i.quantidade) || 0), 0);
+  const ivaV  = G.itens.reduce((s, i) => s + (parseFloat(i.precoUnit) || 0) * (parseFloat(i.quantidade) || 0) * ((parseFloat(i.iva) || 0) / 100), 0);
+
+  try {
+    const r = await api('salvarFactura', {
+      id:          G.editFact?.id    || null,
+      numero:      G.editFact?.numero || null,
+      dataCriacao: G.editFact?.dataCriacao || null,
+      clienteId:   cId,
+      clienteNome: cli?.nome || '',
+      data,
+      vencimento:  val('ff-venc') || '',
+      estado:      val('ff-est')  || 'Pendente',
+      notas:       val('ff-notas') || '',
+      subtotal:    bruto,
+      descIva:     ivaV,
+      total:       bruto + ivaV,
+      desconto:    0,
+      itens:       G.itens
+    });
+    toast(`Factura ${r.numero} guardada!`, 'success');
+    closeModal();
+    renderFacturas();
+  } catch (e) {
+    toast('Erro ao guardar: ' + e.message, 'error');
+  }
+}
+
+async function editarFactura(id) { await abrirFormFactura(id); }
+
+async function verFactura(id) {
+  const f = G.facturas.find(x => x.id === id);
+  if (!f) return;
+  const itens = await api('getItensFactura', { facturaId: id });
+  const html  = htmlFactura(f, itens);
+  openModal(`Factura ${f.numero}`,
+    `<div style="border:1px solid var(--line);border-radius:var(--r);overflow:hidden">
+       <iframe id="print-frame" srcdoc="${html.replace(/"/g, '&quot;')}" style="width:100%;height:66vh;border:none"></iframe>
+     </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Fechar</button>
+     <button class="btn btn-primary" onclick="imprimirFactura('${f.id}')"><i class="fas fa-print"></i>Imprimir</button>`,
+    'modal-lg'
+  );
+}
+
+function htmlFactura(f, itens) {
+  const c = G.cfg, m = c.moeda || 'MZN';
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:'Sora',sans-serif;font-size:12.5px;color:#111;padding:32px;margin:0;background:#fff}
+    .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-bottom:18px;border-bottom:2px solid #0e6b85}
+    .em-nm{font-size:20px;font-weight:800;color:#0b2d3d}.em-dt{font-size:10px;color:#666;margin-top:3px;line-height:1.6}
+    .f-num{text-align:right}.f-num h2{font-size:22px;font-weight:800;color:#0e6b85;margin:0}
+    .f-est{display:inline-block;padding:2px 10px;border-radius:99px;font-size:9.5px;font-weight:700;margin-top:5px;background:#dff2e8;color:#1a9050}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:#f2f5f8;padding:14px;border-radius:7px;margin-bottom:22px}
+    .info-sec h4{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:4px}.info-sec p{font-size:11.5px;margin:2px 0}
+    table{width:100%;border-collapse:collapse;margin-bottom:16px}
+    thead th{background:#0e6b85;color:#fff;padding:7px 10px;text-align:left;font-size:9.5px;font-weight:700}
+    tbody tr:nth-child(even){background:#f8fafc}tbody td{padding:7px 10px;font-size:11.5px}
+    .tots-box{max-width:260px;margin-left:auto}.tot-r{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e5e7eb;font-size:11.5px}
+    .tot-r:last-child{border:none;font-size:14px;font-weight:800;color:#0e6b85}
+    .footer{margin-top:28px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:9.5px;color:#9ca3af;text-align:center}
+  </style></head><body>
+  <div class="hd">
+    <div>
+      <div class="em-nm">${c.empresa_nome || 'Empresa'}</div>
+      <div class="em-dt">NUIT: ${c.empresa_nuit || '—'}<br>${c.empresa_endereco || ''}, ${c.empresa_cidade || ''}<br>Tel: ${c.empresa_telefone || '—'} &nbsp;|&nbsp; ${c.empresa_email || ''}</div>
+    </div>
+    <div class="f-num">
+      <h2>${f.numero}</h2>
+      <div class="f-est">${f.estado}</div>
+      <div style="font-size:10px;color:#666;margin-top:5px">Data: ${fmtData(f.data)}<br>Venc: ${fmtData(f.vencimento)}</div>
+    </div>
+  </div>
+  <div class="info-grid">
+    <div class="info-sec"><h4>Facturado a</h4><p><strong>${f.clienteNome}</strong></p></div>
+    <div class="info-sec"><h4>Detalhes</h4><p>Factura: <strong>${f.numero}</strong></p><p>Emissão: ${fmtData(f.data)}</p></div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Descrição</th><th style="text-align:center">Qtd</th><th style="text-align:right">Preço</th><th style="text-align:center">IVA</th><th style="text-align:right">Subtotal</th></tr></thead>
+    <tbody>${itens.map((it, i) => `<tr><td>${i + 1}</td><td>${it.produtoNome}</td><td style="text-align:center">${it.quantidade}</td><td style="text-align:right">${fmtMoeda(it.precoUnit, m)}</td><td style="text-align:center">${it.iva}%</td><td style="text-align:right"><strong>${fmtMoeda(it.subtotal, m)}</strong></td></tr>`).join('')}</tbody>
+  </table>
+  <div class="tots-box">
+    <div class="tot-r"><span>Subtotal</span><span>${fmtMoeda(f.subtotal, m)}</span></div>
+    <div class="tot-r"><span>IVA</span><span>${fmtMoeda(f.descIva, m)}</span></div>
+    <div class="tot-r"><span>TOTAL</span><span>${fmtMoeda(f.total, m)}</span></div>
+  </div>
+  ${f.notas ? `<div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:7px"><strong>Notas:</strong> ${f.notas}</div>` : ''}
+  <div class="footer">Obrigado pela preferência! &nbsp;|&nbsp; ${c.empresa_nome} &nbsp;|&nbsp; ${c.empresa_email}</div>
+  </body></html>`;
+}
+
+async function imprimirFactura(id) {
+  const f = G.facturas.find(x => x.id === id);
+  if (!f) return;
+  const itens = await api('getItensFactura', { facturaId: id });
+  const w = window.open('', '_blank');
+  w.document.write(htmlFactura(f, itens));
+  w.document.close();
+  w.print();
+}
+
+async function modalEstado(id, estadoActual) {
+  const estados = ['Rascunho', 'Pendente', 'Paga', 'Cancelada'];
+  openModal('Alterar Estado',
+    `<p style="margin-bottom:12px;font-size:12.5px;color:var(--t2)">Seleccione o novo estado:</p>
+     ${estados.map(e => `
+       <label style="display:flex;align-items:center;gap:9px;padding:9px;border-radius:var(--rs);border:2px solid ${e === estadoActual ? 'var(--teal)' : 'var(--line)'};cursor:pointer;margin-bottom:6px">
+         <input type="radio" name="novo-estado" value="${e}" ${e === estadoActual ? 'checked' : ''} style="accent-color:var(--teal)">
+         <span class="badge ${estadoBadge(e)}">${e}</span>
+       </label>`).join('')}`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-primary" onclick="confirmarEstado('${id}')"><i class="fas fa-check"></i>Confirmar</button>`
+  );
+}
+
+async function confirmarEstado(id) {
+  const sel = document.querySelector('input[name="novo-estado"]:checked');
+  if (!sel) return;
+  try {
+    await api('alterarEstado', { id, estado: sel.value });
+    toast('Estado actualizado!', 'success');
+    closeModal();
+    renderFacturas();
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function eliminarFactura(id) {
+  if (!confirm('Eliminar esta factura? Esta acção não pode ser desfeita.')) return;
+  try {
+    await api('excluirFactura', { id });
+    toast('Factura eliminada.', 'success');
+    renderFacturas();
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+/* ═══════════════════════════════════════════════
+   CLIENTES
+   ═══════════════════════════════════════════════ */
+async function renderClientes() {
+  try { G.clientes = await api('getClientes'); renderClientesList(); }
+  catch (e) { el('content').innerHTML = `<div class="empty"><i class="fas fa-exclamation-circle"></i><h3>Erro</h3><p>${e.message}</p></div>`; }
+}
+
+function renderClientesList(query = '') {
+  let lista = G.clientes;
+  if (query) {
+    const s = query.toLowerCase();
+    lista = lista.filter(c =>
+      (c.nome || '').toLowerCase().includes(s) ||
+      (c.email || '').toLowerCase().includes(s) ||
+      (c.nuit || '').toLowerCase().includes(s) ||
+      (c.telefone || '').toLowerCase().includes(s)
+    );
+  }
+  el('content').innerHTML = `
+    <div class="section-title">Clientes</div>
+    <div class="section-sub">Carteira de clientes</div>
+    <div class="toolbar">
+      <div class="search-wrap"><i class="fas fa-search"></i><input class="search-input" id="search-c" placeholder="Pesquisar…" value="${query}"></div>
+      <div class="toolbar-space"></div>
+      <button class="btn btn-primary" onclick="formCliente()"><i class="fas fa-user-plus"></i>Novo Cliente</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        ${!lista.length
+          ? '<div class="empty"><i class="fas fa-users"></i><h3>Nenhum cliente</h3><p>Adicione o primeiro cliente.</p></div>'
+          : `<table>
+              <thead><tr><th>Nome</th><th>NUIT</th><th>Telefone</th><th>Email</th><th>Cidade</th><th>Acções</th></tr></thead>
+              <tbody>${lista.map(c => `
+                <tr>
+                  <td><strong>${c.nome}</strong></td>
+                  <td>${c.nuit || '—'}</td><td>${c.telefone || '—'}</td>
+                  <td>${c.email || '—'}</td><td>${c.cidade || '—'}</td>
+                  <td><div class="td-actions">
+                    <button class="btn btn-ghost btn-xs" onclick="formCliente('${c.id}')"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-danger btn-xs" onclick="eliminarCliente('${c.id}')"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>`).join('')}
+              </tbody></table>`}
+      </div>
+    </div>`;
+  el('search-c')?.addEventListener('input', e => renderClientesList(e.target.value));
+}
+
+function formCliente(id = null) {
+  const c = id ? G.clientes.find(x => x.id === id) : null;
+  openModal(c ? 'Editar Cliente' : 'Novo Cliente', `
+    <div class="form-grid">
+      <div class="field span2"><label class="field-label">Nome / Razão Social<span class="req">*</span></label><input class="field-input" id="fc-nome" value="${c?.nome || ''}" placeholder="Nome completo"></div>
+      <div class="field"><label class="field-label">NUIT</label><input class="field-input" id="fc-nuit" value="${c?.nuit || ''}"></div>
+      <div class="field"><label class="field-label">Telefone</label><input class="field-input" id="fc-tel" value="${c?.telefone || ''}" placeholder="+258"></div>
+      <div class="field span2"><label class="field-label">Email</label><input type="email" class="field-input" id="fc-email" value="${c?.email || ''}"></div>
+      <div class="field span2"><label class="field-label">Endereço</label><input class="field-input" id="fc-end" value="${c?.endereco || ''}"></div>
+      <div class="field"><label class="field-label">Cidade</label><input class="field-input" id="fc-cid" value="${c?.cidade || ''}"></div>
+      <div class="field"><label class="field-label">País</label><input class="field-input" id="fc-pais" value="${c?.pais || 'Moçambique'}"></div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-primary" onclick="guardarCliente('${id || ''}')"><i class="fas fa-save"></i>Guardar</button>`
+  );
+}
+
+async function guardarCliente(id) {
+  const nome = val('fc-nome')?.trim();
+  if (!nome) { toast('Nome é obrigatório.', 'warning'); return; }
+  try {
+    await api('salvarCliente', {
+      id: id || null, nome,
+      nuit:     val('fc-nuit')  || '',
+      telefone: val('fc-tel')   || '',
+      email:    val('fc-email') || '',
+      endereco: val('fc-end')   || '',
+      cidade:   val('fc-cid')   || '',
+      pais:     val('fc-pais')  || 'Moçambique',
+      dataCriacao: id ? G.clientes.find(c => c.id === id)?.dataCriacao : null
+    });
+    toast('Cliente guardado!', 'success');
+    closeModal();
+    renderClientes();
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function eliminarCliente(id) {
+  if (!confirm('Eliminar este cliente?')) return;
+  try { await api('excluirCliente', { id }); toast('Cliente eliminado.', 'success'); renderClientes(); }
+  catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+/* ═══════════════════════════════════════════════
+   PRODUTOS
+   ═══════════════════════════════════════════════ */
+async function renderProdutos() {
+  try { G.produtos = await api('getProdutos'); renderProdutosList(); }
+  catch (e) { el('content').innerHTML = `<div class="empty"><i class="fas fa-exclamation-circle"></i><h3>Erro</h3><p>${e.message}</p></div>`; }
+}
+
+function renderProdutosList(query = '') {
+  let lista = G.produtos;
+  if (query) {
+    const s = query.toLowerCase();
+    lista = lista.filter(p =>
+      (p.nome || '').toLowerCase().includes(s) ||
+      (p.codigo || '').toLowerCase().includes(s) ||
+      (p.categoria || '').toLowerCase().includes(s)
+    );
+  }
+  el('content').innerHTML = `
+    <div class="section-title">Produtos & Serviços</div>
+    <div class="section-sub">Catálogo de produtos facturáveis</div>
+    <div class="toolbar">
+      <div class="search-wrap"><i class="fas fa-search"></i><input class="search-input" id="search-p" placeholder="Pesquisar…" value="${query}"></div>
+      <div class="toolbar-space"></div>
+      <button class="btn btn-primary" onclick="formProduto()"><i class="fas fa-plus"></i>Novo Produto</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        ${!lista.length
+          ? '<div class="empty"><i class="fas fa-box-open"></i><h3>Nenhum produto</h3><p>Adicione produtos ao catálogo.</p></div>'
+          : `<table>
+              <thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>IVA</th><th>Unid.</th><th>Acções</th></tr></thead>
+              <tbody>${lista.map(p => `
+                <tr>
+                  <td><code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:10px">${p.codigo || '—'}</code></td>
+                  <td><strong>${p.nome}</strong>${p.descricao ? `<br><span style="font-size:10px;color:var(--t3)">${p.descricao}</span>` : ''}</td>
+                  <td>${p.categoria || '—'}</td>
+                  <td><strong>${fmtMoeda(p.preco)}</strong></td>
+                  <td><span class="badge badge-blue">${p.iva || 16}%</span></td>
+                  <td>${p.unidade || 'UN'}</td>
+                  <td><div class="td-actions">
+                    <button class="btn btn-ghost btn-xs" onclick="formProduto('${p.id}')"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-danger btn-xs" onclick="eliminarProduto('${p.id}')"><i class="fas fa-trash"></i></button>
+                  </div></td>
+                </tr>`).join('')}
+              </tbody></table>`}
+      </div>
+    </div>`;
+  el('search-p')?.addEventListener('input', e => renderProdutosList(e.target.value));
+}
+
+function formProduto(id = null) {
+  const p = id ? G.produtos.find(x => x.id === id) : null;
+  const ivaPadrao = G.cfg.iva_padrao || 16;
+  openModal(p ? 'Editar Produto' : 'Novo Produto', `
+    <div class="form-grid">
+      <div class="field"><label class="field-label">Código</label><input class="field-input" id="fp-cod" value="${p?.codigo || ''}"></div>
+      <div class="field span2"><label class="field-label">Nome<span class="req">*</span></label><input class="field-input" id="fp-nome" value="${p?.nome || ''}"></div>
+      <div class="field span2" style="grid-column:span 3"><label class="field-label">Descrição</label><input class="field-input" id="fp-desc" value="${p?.descricao || ''}"></div>
+      <div class="field"><label class="field-label">Preço (${G.cfg.moeda || 'MZN'})<span class="req">*</span></label><input type="number" class="field-input" id="fp-preco" value="${p?.preco || ''}" min="0" step="0.01"></div>
+      <div class="field"><label class="field-label">IVA (%)</label><input type="number" class="field-input" id="fp-iva" value="${p?.iva || ivaPadrao}" min="0" step="0.01"><div class="field-hint">Padrão actual: ${ivaPadrao}%</div></div>
+      <div class="field"><label class="field-label">Unidade</label>
+        <select class="field-input" id="fp-un">
+          ${['UN','KG','L','M','M²','HR','DIA','MES','ANO','SRV'].map(u => `<option ${p?.unidade === u ? 'selected' : ''}>${u}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label class="field-label">Categoria</label><input class="field-input" id="fp-cat" value="${p?.categoria || ''}"></div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+     <button class="btn btn-primary" onclick="guardarProduto('${id || ''}')"><i class="fas fa-save"></i>Guardar</button>`
+  );
+}
+
+async function guardarProduto(id) {
+  const nome  = val('fp-nome')?.trim();
+  const preco = val('fp-preco');
+  if (!nome)  { toast('Nome é obrigatório.', 'warning'); return; }
+  if (!preco) { toast('Preço é obrigatório.', 'warning'); return; }
+  try {
+    await api('salvarProduto', {
+      id: id || null, nome, preco,
+      codigo:    val('fp-cod')  || '',
+      descricao: val('fp-desc') || '',
+      iva:       val('fp-iva')  || G.cfg.iva_padrao || 16,
+      unidade:   val('fp-un')   || 'UN',
+      categoria: val('fp-cat')  || '',
+      dataCriacao: id ? G.produtos.find(p => p.id === id)?.dataCriacao : null
+    });
+    toast('Produto guardado!', 'success');
+    closeModal();
+    renderProdutos();
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function eliminarProduto(id) {
+  if (!confirm('Eliminar este produto?')) return;
+  try { await api('excluirProduto', { id }); toast('Produto eliminado.', 'success'); renderProdutos(); }
+  catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+/* ═══════════════════════════════════════════════
+   CONFIGURAÇÃO + PAINEL IVA
+   ═══════════════════════════════════════════════ */
+function histIvaHtml(cfg) {
+  const hist = [];
+  let i = 1;
+  while (cfg[`iva_hist_${i}_taxa`]) {
+    hist.push({ taxa: cfg[`iva_hist_${i}_taxa`], data: cfg[`iva_hist_${i}_data`], nota: cfg[`iva_hist_${i}_nota`] || '' });
+    i++;
+  }
+  if (!hist.length) return '<div style="font-size:11px;color:var(--t3);padding:4px 0">Sem alterações registadas.</div>';
+  return hist.reverse().map((h, i) => `
+    <div class="iva-hist-item ${i === 0 ? 'current' : ''}">
+      <div class="iva-hist-val">${h.taxa}%</div>
+      <div style="flex:1">
+        <div class="iva-hist-date">${h.data}</div>
+        ${h.nota ? `<div class="iva-hist-note">${h.nota}</div>` : ''}
+      </div>
+      ${i === 0 ? '<span class="badge badge-green" style="font-size:8.5px">Actual</span>' : ''}
+    </div>`).join('');
+}
+
+async function renderConfig() {
+  const c = G.cfg;
+  el('content').innerHTML = `
+    <div class="section-title">Configuração</div>
+    <div class="section-sub">Dados da empresa, facturação e IVA</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+      <!-- Esquerda: empresa + facturação -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-head"><span class="card-title"><i class="fas fa-building"></i>Dados da Empresa</span></div>
+          <div class="card-body">
+            <div class="field"><label class="field-label">Nome / Razão Social</label><input class="field-input" id="cg-nm" value="${c.empresa_nome || ''}"></div>
+            <div class="field"><label class="field-label">NUIT</label><input class="field-input" id="cg-nu" value="${c.empresa_nuit || ''}"></div>
+            <div class="field"><label class="field-label">Endereço</label><input class="field-input" id="cg-en" value="${c.empresa_endereco || ''}"></div>
+            <div class="field"><label class="field-label">Cidade</label><input class="field-input" id="cg-ci" value="${c.empresa_cidade || ''}"></div>
+            <div class="field"><label class="field-label">Telefone</label><input class="field-input" id="cg-tl" value="${c.empresa_telefone || ''}"></div>
+            <div class="field"><label class="field-label">Email</label><input class="field-input" id="cg-em" value="${c.empresa_email || ''}"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title"><i class="fas fa-receipt"></i>Facturação</span></div>
+          <div class="card-body">
+            <div class="field"><label class="field-label">Moeda</label>
+              <select class="field-input" id="cg-mo">${['MZN','USD','EUR','ZAR'].map(x => `<option ${c.moeda === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label class="field-label">Prefixo das Facturas</label><input class="field-input" id="cg-pf" value="${c.prefixo_factura || 'FT'}"><div class="field-hint">Ex: FT → FT/2025/0001</div></div>
+            <div class="field"><label class="field-label">Próximo Número</label><input type="number" class="field-input" id="cg-pn" value="${c.proximo_numero || 1}" min="1"></div>
+          </div>
+        </div>
+
+        <div class="card"><div class="card-body" style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="guardarConfig()"><i class="fas fa-save"></i>Guardar Configurações</button>
+        </div></div>
+      </div>
+
+      <!-- Direita: IVA -->
+      <div class="card iva-panel">
+        <div class="card-head">
+          <span class="card-title"><i class="fas fa-percent"></i>Taxa de IVA</span>
+          <span class="badge badge-blue" id="iva-badge-cfg">${c.iva_padrao || 16}% activo</span>
+        </div>
+        <div class="card-body">
+          <div class="iva-big">
+            <div class="iva-big-num" id="iva-big-num">${c.iva_padrao || 16}%</div>
+            <div class="iva-big-label">Taxa aplicada a novos produtos e facturas</div>
+          </div>
+
+          <div class="iva-form-box">
+            <div class="field" style="margin-bottom:8px">
+              <label class="field-label">Nova taxa (%)<span class="req">*</span></label>
+              <input type="number" class="field-input" id="iva-nova" value="${c.iva_padrao || 16}" min="0" max="100" step="0.01" oninput="ivaPreview(this.value)">
+              <div class="field-hint">Moçambique — taxa padrão: 16% (Lei 32/2007)</div>
+            </div>
+            <div class="field" style="margin-bottom:8px">
+              <label class="field-label">Motivo da alteração</label>
+              <input class="field-input" id="iva-nota" placeholder="Ex: Actualização legislativa…">
+              <div class="field-hint">Opcional — ficará registado no histórico</div>
+            </div>
+            <div class="iva-preview" id="iva-prev-box"><i class="fas fa-arrow-right"></i><span id="iva-prev-txt"></span></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="guardarIva()"><i class="fas fa-check"></i>Actualizar IVA</button>
+          </div>
+
+          <div class="iva-hist-title"><i class="fas fa-history" style="margin-right:4px"></i>Histórico de alterações</div>
+          <div id="iva-historico">${histIvaHtml(c)}</div>
+        </div>
+      </div>
+
+    </div>`;
+}
+
+function ivaPreview(novoValor) {
+  const novo  = parseFloat(novoValor);
+  const atual = parseFloat(G.cfg.iva_padrao) || 16;
+  const boxPv = el('iva-prev-box');
+  const bigN  = el('iva-big-num');
+  const badge = el('iva-badge-cfg');
+  if (isNaN(novo) || novo < 0 || novo > 100 || novo === atual) {
+    if (boxPv) boxPv.style.display = 'none';
+    return;
+  }
+  if (boxPv) boxPv.style.display = 'flex';
+  const dir = novo > atual ? '▲ subida' : '▼ descida';
+  el('iva-prev-txt').textContent = `${atual}% → ${novo}%  (${dir} de ${Math.abs(novo - atual).toFixed(2)} p.p.)`;
+  if (bigN)  bigN.textContent  = novo + '%';
+  if (badge) badge.textContent = novo + '% activo';
+}
+
+async function guardarIva() {
+  const nova  = parseFloat(val('iva-nova'));
+  const nota  = val('iva-nota')?.trim() || '';
+  const atual = parseFloat(G.cfg.iva_padrao) || 16;
+  if (isNaN(nova) || nova < 0 || nova > 100) { toast('Taxa inválida.', 'warning'); return; }
+  if (nova === atual) { toast('A taxa já está em ' + atual + '%.', 'warning'); return; }
+  if (!confirm(`Alterar IVA de ${atual}% para ${nova}%?\n\nTodos os novos produtos e facturas usarão a nova taxa.`)) return;
+
+  let idx = 1;
+  while (G.cfg[`iva_hist_${idx}_taxa`]) idx++;
+  const agora = new Date().toLocaleDateString('pt-MZ', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    + ' ' + new Date().toLocaleTimeString('pt-MZ', { hour: '2-digit', minute: '2-digit' });
+
+  const payload = { iva_padrao: nova, [`iva_hist_${idx}_taxa`]: nova, [`iva_hist_${idx}_data`]: agora, [`iva_hist_${idx}_nota`]: nota };
+  try {
+    await api('salvarConfig', payload);
+    G.cfg = await api('getConfig');
+    atualizarIvaPill();
+    toast(`IVA actualizado para ${nova}%!`, 'success');
+    el('iva-nota').value = '';
+    el('iva-prev-box').style.display = 'none';
+    el('iva-historico').innerHTML = histIvaHtml(G.cfg);
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function guardarConfig() {
+  try {
+    await api('salvarConfig', {
+      empresa_nome:     val('cg-nm')  || '',
+      empresa_nuit:     val('cg-nu')  || '',
+      empresa_endereco: val('cg-en')  || '',
+      empresa_cidade:   val('cg-ci')  || '',
+      empresa_telefone: val('cg-tl')  || '',
+      empresa_email:    val('cg-em')  || '',
+      moeda:            val('cg-mo')  || 'MZN',
+      prefixo_factura:  val('cg-pf')  || 'FT',
+      proximo_numero:   val('cg-pn')  || 1
+    });
+    G.cfg = await api('getConfig');
+    el('sb-empresa').textContent = G.cfg.empresa_nome || 'Empresa';
+    toast('Configurações guardadas!', 'success');
+  } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+/* ═══════════════════════════════════════════════
+   SETUP — Conexão inicial
+   ═══════════════════════════════════════════════ */
+async function setupConectar() {
+  const url = el('su-url')?.value?.trim();
+  const err = el('su-err');
+  if (!url || !url.startsWith('https://script.google.com')) {
+    err.textContent = 'URL inválido. Deve começar com https://script.google.com';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  try {
+    const r = await fetch(`${url}?acao=getConfig&dados=${encodeURIComponent('{}')}`);
+    const t = await r.text();
+    JSON.parse(t); // confirmar que é JSON válido
+    localStorage.setItem('fmz_api_url', url);
+    location.reload();
+  } catch {
+    err.textContent = 'Falha ao conectar. Verifique o URL e se a Web App está publicada como "Qualquer pessoa".';
+    err.style.display = 'block';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   INICIALIZAÇÃO
+   ═══════════════════════════════════════════════ */
+async function init() {
+  const apiUrl = getApiUrl();
+
+  setTimeout(() => {
+    el('ld').style.opacity = '0';
+    setTimeout(() => el('ld').style.display = 'none', 500);
+
+    if (!apiUrl) {
+      el('setup').classList.add('show');
+      return;
+    }
+    el('app').classList.add('show');
+    arrancarApp();
+  }, 1900);
+}
+
+async function arrancarApp() {
+  try { G.cfg = await api('getConfig'); } catch (e) { console.warn('Config:', e.message); }
+  el('sb-empresa').textContent = G.cfg.empresa_nome || 'Minha Empresa';
+  atualizarIvaPill();
+
+  // Event listeners
+  document.querySelectorAll('.nv[data-page]').forEach(n =>
+    n.addEventListener('click', () => navTo(n.dataset.page))
+  );
+  el('menu-btn').addEventListener('click', abrirSidebar);
+  el('sb-close').addEventListener('click', fecharSidebar);
+  el('overlay').addEventListener('click', fecharSidebar);
+  el('modal-close-btn').addEventListener('click', closeModal);
+  el('modal-overlay').addEventListener('click', e => { if (e.target === el('modal-overlay')) closeModal(); });
+  el('btn-refresh').addEventListener('click', () => renderPage(G.page));
+  el('btn-nova-factura').addEventListener('click', async () => {
+    G.clientes = await api('getClientes');
+    G.produtos  = await api('getProdutos');
+    abrirFormFactura();
+  });
+
+  navTo('dashboard');
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
